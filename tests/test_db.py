@@ -84,6 +84,54 @@ def test_experience_recording_and_recurrence(db):
     assert "pass charset=utf8mb4 in DSN" in res.formatted_prompt
 
 
+def test_experience_project_isolation_from_global(db):
+    """When a global experience exists, recording a project-specific experience should not overwrite global."""
+    global_exp = db.record_experience(
+        context="python sqlite",
+        what_failed="Lock timeout during write",
+        fix_applied="Use WAL mode for sqlite connection",
+        project="global",
+    )
+    assert global_exp.project == "global"
+    assert global_exp.recurrence_count == 1
+
+    # Record experience for project 'custom_app' with exact same context & what_failed
+    project_exp = db.record_experience(
+        context="python sqlite",
+        what_failed="Lock timeout during write",
+        fix_applied="Increase busy_timeout pragma to 5000ms",
+        project="custom_app",
+    )
+    assert project_exp.id != global_exp.id
+    assert project_exp.project == "custom_app"
+    assert project_exp.recurrence_count == 1
+    assert project_exp.fix_applied == "Increase busy_timeout pragma to 5000ms"
+
+    # Verify global record was NOT touched or overwritten
+    experiences = db.list_experiences("all")
+    global_row = next(e for e in experiences if e.id == global_exp.id)
+    assert global_row.project == "global"
+    assert global_row.recurrence_count == 1
+    assert global_row.fix_applied == "Use WAL mode for sqlite connection"
+
+    # Recording again for project 'custom_app' updates the project record
+    project_exp_2 = db.record_experience(
+        context="python sqlite",
+        what_failed="Lock timeout during write",
+        fix_applied="Increase busy_timeout to 10000ms",
+        project="custom_app",
+    )
+    assert project_exp_2.id == project_exp.id
+    assert project_exp_2.project == "custom_app"
+    assert project_exp_2.recurrence_count == 2
+    assert project_exp_2.fix_applied == "Increase busy_timeout to 10000ms"
+
+    # Global row still untouched
+    global_row_after = next(e for e in experiences if e.id == global_exp.id)
+    assert global_row_after.recurrence_count == 1
+
+
+
 def test_golden_patterns_fts(db):
     db.add_golden_pattern(
         title="PHP PDO MySQL Connection",

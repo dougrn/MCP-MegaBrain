@@ -405,11 +405,11 @@ class MegaBrainDB:
         fix = fix_applied.strip()
 
         with self.get_connection() as conn:
-            # Check if an experience with similar context and what_failed exists
+            # Check if an experience with similar context and what_failed exists in this project
             existing = conn.execute(
                 """
                 SELECT id, recurrence_count FROM experiences 
-                WHERE (project = ? OR project = 'global')
+                WHERE project = ?
                   AND context = ?
                   AND what_failed = ?
                 LIMIT 1
