@@ -131,3 +131,33 @@ def test_server_delete_record_and_list_items():
     assert "Experiences (Vaccines): 0" in stats
     assert "Golden Patterns: 0" in stats
 
+
+def test_server_optional_model_support():
+    # 1. Record rule with specific model
+    msg_rule = brain_record_rule("Use concise bullet points", project="test_p", model="claude-3.5-sonnet")
+    assert "Model: claude-3.5-sonnet" in msg_rule
+
+    # 2. Record experience with specific model
+    msg_exp = brain_record_experience(
+        context="docker windows symlink",
+        what_failed="Symlinks fail without elevated privileges",
+        fix_applied="Use volume mounts or enable Windows developer mode",
+        project="test_p",
+        model="gemini-1.5-pro",
+    )
+    assert "Model: 'gemini-1.5-pro'" in msg_exp
+
+    # 3. Default consult (model='all') does not include Claude-only rule
+    gen_consult = brain_consult("docker windows symlink", project="test_p")
+    assert "Use concise bullet points" not in gen_consult
+
+    # 4. Consult with model='claude-3.5-sonnet' includes the rule
+    claude_consult = brain_consult("general refactor", project="test_p", model="claude-3.5-sonnet")
+    assert "Use concise bullet points" in claude_consult
+    assert "[claude-3.5-sonnet]" in claude_consult
+
+    # 5. Consult with model='gemini-1.5-pro' surfaces the docker experience with model tag
+    gem_consult = brain_consult("docker windows symlink", project="test_p", model="gemini-1.5-pro")
+    assert "Symlinks fail without elevated privileges" in gem_consult
+    assert "[gemini-1.5-pro]" in gem_consult
+

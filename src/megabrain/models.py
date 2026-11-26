@@ -14,6 +14,7 @@ class Rule(BaseModel):
     """A hard rule or architectural constraint."""
     id: Optional[int] = None
     project: str = Field(default="global", description="Project identifier or 'global'")
+    model: str = Field(default="all", description="Target AI model identifier or 'all'")
     category: str = Field(default="general", description="Category: language, architecture, security, git, etc.")
     rule: str = Field(description="The constraint or rule statement")
     severity: str = Field(default="CRITICAL", description="Severity: CRITICAL, HIGH, MEDIUM, LOW")
@@ -35,6 +36,7 @@ class GoldenPattern(BaseModel):
     """A verified, battle-tested code template or pattern that works 100% of the time."""
     id: Optional[int] = None
     project: str = Field(default="global", description="Project identifier or 'global'")
+    model: str = Field(default="all", description="Target AI model identifier or 'all'")
     context: str = Field(description="Stack/keywords (e.g. 'php, mysql, pdo connection')")
     title: str = Field(description="Short descriptive title of the pattern")
     code_snippet: str = Field(description="The verified working code snippet")
@@ -46,6 +48,7 @@ class Experience(BaseModel):
     """An anti-pattern and vaccine learned from a past struggle or error."""
     id: Optional[int] = None
     project: str = Field(default="global", description="Project identifier or 'global'")
+    model: str = Field(default="all", description="AI model where trap was encountered or 'all'")
     context: str = Field(description="Stack/keywords (e.g. 'php, mysql, utf8mb4')")
     what_failed: str = Field(description="The trap: what the AI did wrong or what caused errors")
     fix_applied: str = Field(description="The vaccine: what actually resolved the problem")
@@ -58,6 +61,7 @@ class ConsultationResult(BaseModel):
     """The aggregate knowledge returned by MegaBrain for a given prompt/task context."""
     project: str
     context_query: str
+    model: str = Field(default="all", description="Target AI model identifier or 'all'")
     rules: list[Rule] = Field(default_factory=list)
     mandatory_specs: list[MandatorySpec] = Field(default_factory=list)
     golden_patterns: list[GoldenPattern] = Field(default_factory=list)

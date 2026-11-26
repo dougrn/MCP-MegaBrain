@@ -182,3 +182,53 @@ def test_project_normalization_and_isolation(db):
     assert len(db.list_rules("buscapjota")) == 0
     res = db.consult(context_query="google places api", project="buscapjota")
     assert "LDG rule only" not in res.formatted_prompt
+
+
+def test_optional_model_detection_and_affinity(db):
+    from megabrain.db import normalize_model
+
+    assert normalize_model("Claude-3.5-Sonnet") == "claude-3.5-sonnet"
+    assert normalize_model("") == "all"
+    assert normalize_model(None) == "all"
+    assert normalize_model("all") == "all"
+
+    # 1. Rules: general vs model-specific
+    r_gen = db.add_rule("General rule for all models", project="myproj", model="all")
+    r_claude = db.add_rule("Avoid XML parsing overhead", project="myproj", model="claude-3.5-sonnet")
+
+    # Consulting without model (or model="all") returns general rules
+    res_gen = db.consult(context_query="xml parsing", project="myproj")
+    assert "General rule for all models" in res_gen.formatted_prompt
+    assert "Avoid XML parsing overhead" not in res_gen.formatted_prompt
+
+    # Consulting with model="claude-3.5-sonnet" includes both
+    res_claude = db.consult(context_query="xml parsing", project="myproj", model="claude-3.5-sonnet")
+    assert "General rule for all models" in res_claude.formatted_prompt
+    assert "Avoid XML parsing overhead" in res_claude.formatted_prompt
+    assert "[claude-3.5-sonnet]" in res_claude.formatted_prompt
+
+    # 2. Experiences: general vs model-specific
+    db.record_experience(
+        context="react state",
+        what_failed="Stale closure in useEffect",
+        fix_applied="Use functional state updater or useRef",
+        project="global",
+        model="all",
+    )
+    db.record_experience(
+        context="react state",
+        what_failed="Hallucinated hook syntax in React 19",
+        fix_applied="Use standard useActionState and verify imports",
+        project="global",
+        model="gemini-1.5-pro",
+    )
+
+    # General consultation finds experiences
+    res_exp_gen = db.consult(context_query="react state useEffect", project="myproj")
+    assert len(res_exp_gen.experiences) >= 1
+
+    # Gemini-specific consultation boosts the gemini-specific experience
+    res_exp_gem = db.consult(context_query="react state hook", project="myproj", model="gemini-1.5-pro")
+    assert any("gemini-1.5-pro" in e.model for e in res_exp_gem.experiences)
+    assert "Hallucinated hook syntax in React 19" in res_exp_gem.formatted_prompt
+    assert "[gemini-1.5-pro]" in res_exp_gem.formatted_prompt

@@ -195,7 +195,8 @@ You are equipped with MegaBrain via MCP tools. You MUST follow these mandatory p
 
 ## 1. MANDATORY PRE-FLIGHT CONSULTATION
 BEFORE generating code, proposing architecture, querying databases, or touching UI design:
-- Call `brain_consult(context="<stack/keywords>", project="<project_id_or_global>")`.
+- Call `brain_consult(context="<stack/keywords>", project="<project_id_or_global>", model="<optional_model_id>")`.
+  *(Note: `model` is strictly optional, e.g. 'claude-3-5-sonnet', 'gemini-1.5-pro', 'gpt-4o'. If unknown, omit it).*
 - **Prerequisite Specs**: If any mandatory specs are returned, you are strictly FORBIDDEN from writing code or plans until you inspect the spec file using your file reading tool.
 - **Golden Patterns**: If a verified snippet is provided, you MUST adopt it instead of inventing your own implementation.
 - **AI Blind Spots / Traps**: Carefully avoid the listed anti-patterns and apply the proven fixes.
@@ -204,7 +205,7 @@ BEFORE generating code, proposing architecture, querying databases, or touching 
 Whenever you:
 - Spend 2 or more attempts trying to fix an error in a terminal/script, OR
 - Discover a non-obvious bug or runtime pitfall:
-  - IMMEDIATELY call `brain_record_experience(context="...", what_failed="...", fix_applied="...", project="...")`.
+  - IMMEDIATELY call `brain_record_experience(context="...", what_failed="...", fix_applied="...", project="...", model="<optional_model_id>")`.
   - If a clean, reusable code snippet solved the issue, pass it to `verified_snippet`.
 
 ## 3. HUMAN TRIGGERS
@@ -246,6 +247,7 @@ All 15 test suites validate schema migrations, FTS5 full-text search, recurrence
 
 O **MCP-MegaBrain** é um cérebro persistente para desenvolvedores que trabalham com múltiplos agentes (Antigravity, Claude, VS Code/Cline, llama.cpp). Ele resolve de forma definitiva:
 * **Erros repetitivos e teimosia da IA**: Transforma bugs corrigidos em "vacinas" com contador de recorrência.
+* **Detecção opcional de modelo**: Permite associar vacinas e regras ao modelo de IA específico (ex: `claude-3-5-sonnet`, `gemini-1.5-pro`) sem nenhuma quebra se o modelo for omitido.
 * **Amnésia de especificações**: Obriga a IA a ler suas specs de design/arquitetura antes de emitir código.
 * **Desobediência de regras**: Garante conformidade com idioma, padrões de commit e restrições de arquitetura.
 * **100% Local e Gratuito**: Armazenado em SQLite local com busca instantânea (FTS5), sem mensalidades ou nuvem.
