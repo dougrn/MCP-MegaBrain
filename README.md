@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/cover.png" alt="MCP-MegaBrain" width="100%" />
+</p>
+
 # 🧠 MegaBrain (MCP)
 
 > **Persistent Cross-Agent Memory, Rule Enforcer, and Blindspot Vaccine for AI Coding Assistants.**  
